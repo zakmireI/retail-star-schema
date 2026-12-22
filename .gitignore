@@ -4,3 +4,4 @@
 # Local data and environments
 data/
 .venv/
+*.duckdb

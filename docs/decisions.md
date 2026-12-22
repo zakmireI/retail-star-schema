@@ -15,3 +15,10 @@ Amazon fees, bank charges and manual adjustments.
 Fix: cancelled non-product rows (1,190) are now rejected with the
 reason "non-product cancellation".
 Result: the return rate is 3.6%. Sales are unchanged.
+
+## 4. Rebuild the model in SQL
+Why: to check the Excel numbers with a second tool.
+How: 4 SQL files in DuckDB, starting from the raw CSV files.
+Trap: SQL joins are case-sensitive, Power Pivot links are not, so
+product codes are uppercased in both the dimension and the facts.
+Result: all row counts, revenue and rates match Excel.

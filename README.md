@@ -1,6 +1,6 @@
 # Retail Star Schema and Sales Dashboard
 
-A star-schema data model and one-page sales dashboard, built in Excel with Power Query, Power Pivot and DAX on 1,067,371 rows of real retail data.
+A star-schema data model and one-page sales dashboard, built in Excel with Power Query, Power Pivot and DAX on 1,067,371 rows of real retail data. The same model is rebuilt in SQL with DuckDB, and both versions give the same numbers.
 
 ![Sales dashboard, 2011](images/dashboard.png)
 
@@ -12,7 +12,7 @@ This project turns the cleaned data into a model where each of those questions i
 
 It is the second of three connected projects:
 
-1. Messy multi-file ingestion with Power Query
+1. [Messy multi-file ingestion with Power Query](https://github.com/zakmireI/retail-ingestion-powerquery)
 2. **Star schema and dashboard (this repo)**
 3. Automated Python pipeline (planned)
 
@@ -64,6 +64,22 @@ Sales and returns share the same four dimensions, so one filter applies to both.
 - The UK brings in about 85% of revenue. Ireland and the Netherlands lead the rest.
 - The return rate almost doubled between 2010 and 2011.
 
+## Checked twice: Excel and SQL
+
+I rebuilt the star in SQL, starting from the raw CSV files instead of the Excel tables. Every figure matches:
+
+| Check | Excel | DuckDB |
+|---|---|---|
+| Sales rows | 1,003,214 | 1,003,214 |
+| Return rows | 17,914 | 17,914 |
+| Rejected rows | 11,908 | 11,908 |
+| Total revenue | £19,642,692.15 | £19,642,692.15 |
+| Growth in 2011 | 5.2% | 5.2% |
+| Repeat customers | 72.4% | 72.4% |
+| Return rate | 3.6% | 3.6% |
+
+One difference matters: SQL joins are case-sensitive and Power Pivot links are not. Product codes are uppercased in both the dimension and the facts, and an anti join confirms that no sale is left without a product.
+
 ## Key decisions
 
 - **Growth compares the same days.** The 2011 data stops on 9 December. Comparing it with all of 2010 would show 1.0% growth; comparing the same days shows 5.2%.
@@ -78,11 +94,25 @@ The full log is in [docs/decisions.md](docs/decisions.md).
 ```
 powerquery/   Power Query (M) code, one file per query
 dax/          DAX measures
+sql/          The same model in SQL: staging, classification, star, KPIs
+run_sql.py    Runs the SQL files in order and prints each check
 docs/         Decisions log
 images/       Screenshots
 ```
 
 ## How to run
+
+### SQL version (DuckDB)
+
+1. Create the monthly CSV files with [Project 1](https://github.com/zakmireI/retail-ingestion-powerquery), cloned next to this repo.
+2. Run:
+
+```
+pip install -r requirements.txt
+python run_sql.py
+```
+
+### Excel version
 
 The workbook is not in the repo because it embeds over a million rows. To rebuild it in Excel for Windows:
 
@@ -99,7 +129,7 @@ The workbook is not in the repo because it embeds over a million rows. To rebuil
 
 ## Next steps
 
-- Rebuild the same star schema in SQL with DuckDB and check that the totals match.
+- Automate a daily pipeline in Python, with tests and scheduled runs (Project 3).
 
 ## Data source
 
