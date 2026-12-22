@@ -1,0 +1,6 @@
+# The workbook embeds over a million rows
+*.xlsx
+~$*
+# Local data and environments
+data/
+.venv/
