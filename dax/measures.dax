@@ -45,3 +45,11 @@ Return Rate :=
 VAR ReturnedValue = -SUMX(fct_returns, fct_returns[Quantity] * fct_returns[Price])
 RETURN
 DIVIDE(ReturnedValue, [Total Revenue])
+
+// Revenue without the United Kingdom (about 85% of sales),
+// used in the "Top 10 countries outside the UK" chart.
+Revenue Outside UK :=
+CALCULATE(
+    [Total Revenue],
+    KEEPFILTERS(dim_country[Country] <> "United Kingdom")
+)
