@@ -1,0 +1,47 @@
+// Retail star schema - DAX measures
+// Excel Data Model (Power Pivot). All measures are stored in fct_sales_clean.
+
+// Value of all valid sales
+Total Revenue :=
+SUMX(fct_sales_clean, fct_sales_clean[Quantity] * fct_sales_clean[Price])
+
+// Revenue for the same days one year earlier.
+// Days after the last sale (9 Dec 2011) are ignored, so a partial year
+// is never compared with a full one.
+Revenue LY :=
+VAR LastSale = CALCULATE(MAX(fct_sales_clean[Date]), ALL(fct_sales_clean))
+RETURN
+CALCULATE(
+    [Total Revenue],
+    SAMEPERIODLASTYEAR(
+        FILTER(VALUES(dim_date[Date]), dim_date[Date] <= LastSale)
+    )
+)
+
+// Growth vs the same days last year. Empty on the Grand Total.
+// Note: 2010 is misleading because 2009 only contains December.
+YoY Growth % :=
+IF(
+    HASONEVALUE(dim_date[Year]),
+    DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+)
+
+// Share of identified customers with at least 2 distinct invoices.
+// Sales without a Customer ID are left out.
+Repeat Customer Rate :=
+VAR CustomerOrders =
+    ADDCOLUMNS(
+        DISTINCT(dim_customer[Customer ID]),
+        "Orders", CALCULATE(DISTINCTCOUNT(fct_sales_clean[Invoice]))
+    )
+VAR Buyers = COUNTROWS(FILTER(CustomerOrders, [Orders] >= 1))
+VAR RepeatBuyers = COUNTROWS(FILTER(CustomerOrders, [Orders] >= 2))
+RETURN
+DIVIDE(RepeatBuyers, Buyers)
+
+// Value of returned goods as a share of revenue.
+// Return quantities are negative, hence the minus sign.
+Return Rate :=
+VAR ReturnedValue = -SUMX(fct_returns, fct_returns[Quantity] * fct_returns[Price])
+RETURN
+DIVIDE(ReturnedValue, [Total Revenue])
